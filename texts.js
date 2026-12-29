@@ -9,11 +9,9 @@
       ['page.title.guest', 'Böngészőfül címe (meghívóval)', '{név} · Ladies and Gents', 'dyn', '{név}'],
       ['brand.tag', 'Logó melletti felirat', 'PRIVATE INVITATION'],
       ['brand.edition', 'Jobb felső felirat', 'LADIES AND GENTS'],
-      ['brand.vol', 'Jobb felső felirat, második rész', 'VOL. III'],
       ['hero.eyebrow.closed', 'Kis felirat a cím fölött (link nélkül)', 'AN EVENING FOR LADIES & GENTLEMEN', 'dyn'],
       ['hero.eyebrow.invited', 'Kis felirat a cím fölött (meghívóval)', 'PERSONAL INVITATION', 'dyn'],
       ['hero.title', 'Főcím', 'Ladies and Gents'],
-      ['hero.edition', 'Dőlt alcím a főcím alatt', 'Vol. III'],
       ['hero.caption', 'Sor a dátum alatt', 'Egy elegáns este, kiváló társaságban.'],
       ['hero.lede', 'Megszólítás a boríték fölött', 'Kedves {név}, a helyed az asztalnál már vár.', 'dyn', '{név}'],
       ['hero.tiny', 'Kis felirat a boríték alatt', 'JÓ TÁRSASÁGBAN MINDIG JÓK A LAPOK.']
