@@ -1,79 +1,214 @@
-const envelope = document.querySelector('#envelope');
-const invitation = document.querySelector('#invitation');
+const $ = s => document.querySelector(s);
+const T = window.TC;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const token = (new URLSearchParams(location.search).get('m') || '').trim();
+const SHEET_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+const TEXT_CACHE = 'lg-texts';
+const fmtDay = new Intl.DateTimeFormat('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+const fmtDate = new Intl.DateTimeFormat('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric' });
+const fmtTime = new Intl.DateTimeFormat('hu-HU', { timeZone: 'Europe/Budapest', hour: '2-digit', minute: '2-digit' });
+let config = {}, guest = null, event = null;
+
+/* ---------- szövegek ---------- */
+// Az utoljára látott szövegeket a böngésző megjegyzi, így a következő megnyitáskor nincs villanás.
+let cached = null;
+try { cached = JSON.parse(localStorage.getItem(TEXT_CACHE) || 'null'); } catch {}
+function useTexts(texts, save) {
+  T.set(texts || {});
+  T.apply();
+  refreshTitles();
+  document.documentElement.classList.remove('t-pending');
+  if (save) try { localStorage.setItem(TEXT_CACHE, JSON.stringify(texts || {})); } catch {}
+}
+function refreshTitles() {
+  $('#hero-eyebrow').textContent = T.get(guest ? 'hero.eyebrow.invited' : 'hero.eyebrow.closed');
+  document.title = guest ? T.get('page.title.guest', { 'név': guest.name }) : T.get('page.title');
+}
+if (cached) useTexts(cached, false);
+// Ha a szerver nem válaszol, legkésőbb pár másodperc múlva az alapszövegek látszanak.
+setTimeout(() => { if (document.documentElement.classList.contains('t-pending')) useTexts(cached || {}, false); }, 6000);
+
+function door(titleKey, textKey) {
+  const note = $('#door-note');
+  note.replaceChildren();
+  const strong = document.createElement('strong');
+  strong.textContent = T.get(titleKey);
+  const span = document.createElement('span');
+  span.innerHTML = T.rich(T.get(textKey));
+  note.append(strong, span);
+}
+
+async function api(body) {
+  const res = await fetch(config.sheetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
+  return res.json();
+}
+
+/* ---------- boríték ---------- */
 function openInvite() {
+  const envelope = $('#envelope'), invitation = $('#invitation');
   if (envelope.classList.contains('open')) { invitation.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' }); return; }
   envelope.classList.add('open');
   envelope.setAttribute('aria-expanded', 'true');
-  document.querySelector('#open-link').textContent = 'A MEGHÍVÓD ↓';
+  $('#open-label').textContent = T.get('env.opened');
   invitation.hidden = false;
   setTimeout(() => invitation.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' }), reduced ? 0 : 1000);
 }
-envelope.addEventListener('click', openInvite);
-document.querySelector('#open-link').addEventListener('click', openInvite);
-let event;
-const fields = document.querySelector('#form-fields');
-fields.disabled = true;
-fetch('./event.json').then(r => { if (!r.ok) throw Error(); return r.json(); }).then(data => {
-  const hasEmail = /^[a-zA-Z0-9-]+$/.test(data.formId || ''), hasSheet = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(data.sheetUrl || '');
-  event = { ...data, hasEmail, hasSheet, registrationOpen: data.registrationOpen && (hasEmail || hasSheet) };
-  if (event.start) document.querySelector('#event-date').textContent = new Intl.DateTimeFormat('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date(event.start));
+$('#envelope').addEventListener('click', openInvite);
+$('#open-link').addEventListener('click', openInvite);
+
+/* ---------- betöltés ---------- */
+async function boot() {
+  try {
+    const r = await fetch('./event.json', { cache: 'no-store' });
+    if (!r.ok) throw Error();
+    config = await r.json();
+  } catch { useTexts(cached, false); door('door.error.title', 'door.error.text'); return; }
+  if (!SHEET_RE.test(config.sheetUrl || '')) { useTexts(cached, false); door('door.error.title', 'door.error.text'); return; }
+  try {
+    const data = await api(token ? { action: 'invite', token } : { action: 'texts' });
+    if (data.texts) useTexts(data.texts, true); else useTexts(cached, false);
+    if (!token) { door('door.none.title', 'door.none.text'); return; }
+    if (!data.ok) {
+      const unknown = data.error === 'not_found';
+      door(unknown ? 'door.unknown.title' : 'door.error.title', unknown ? 'door.unknown.text' : 'door.error.text');
+      return;
+    }
+    guest = data.guest; event = data.event;
+  } catch { useTexts(cached, false); door('door.error.title', 'door.error.text'); return; }
+  refreshTitles();
+  render();
+}
+
+function render() {
+  $('#door').hidden = true;
+  $('#invited').hidden = false;
+  $('#hero-lede').innerHTML = T.html('hero.lede', { 'név': guest.name });
+  $('#letter-name').textContent = guest.name;
+  $('#greeting').innerHTML = T.html('inv.greeting', { 'név': guest.name });
+  const plus = T.get('inv.plus');
+  $('#inv-plus').textContent = plus;
+  $('#inv-plus').hidden = !(guest.plusOne && plus.trim());
+  renderEvent();
+  renderForm();
+  if (guest.response) showSuccess(false);
+}
+
+function renderEvent() {
+  const when = $('#t-when');
+  if (event.start) {
+    const d = new Date(event.start);
+    when.textContent = fmtDay.format(d);
+    $('#t-time').textContent = T.get('when.time', { 'idő': fmtTime.format(d) });
+    $('#hero-date').innerHTML = `${T.esc(fmtDate.format(d).toUpperCase())} <span class="date-dot">◆</span> ${T.esc(fmtTime.format(d))}`;
+  } else {
+    when.textContent = T.get('when.tbd');
+    $('#t-time').textContent = '';
+    $('#hero-date').textContent = T.get('when.tbd').toUpperCase();
+  }
+  $('#t-where').textContent = event.venue || event.city || T.get('when.tbd');
+  $('#t-city').textContent = event.venue ? (event.city || '') : '';
+  $('#t-note').textContent = event.note || '';
+  const q = [event.city, event.venue].filter(Boolean).join(', ');
+  $('#map-link').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  $('#map-link').hidden = !q || !T.get('where.map').trim();
+}
+
+/* ---------- visszajelzés ---------- */
+const form = $('#rsvp-form'), fields = $('#form-fields');
+function syncForm() {
+  const yes = form.elements.attending.value === 'yes';
+  $('#plus-row').hidden = !(guest && guest.plusOne && yes);
+  $('#plus-name-row').hidden = $('#plus-row').hidden || form.elements.plusOne.value !== 'yes';
+}
+form.addEventListener('change', syncForm);
+
+function renderForm() {
+  if (guest.response) form.elements.attending.value = guest.response;
+  form.elements.plusOne.value = guest.plusOneComing ? 'yes' : (guest.response ? 'no' : (guest.plusOne ? 'yes' : 'no'));
+  $('#rsvp-plus-name').value = guest.plusOneName || '';
+  $('#rsvp-notes').value = guest.notes || '';
+  $('#rsvp-consent').checked = !!guest.response;
+  syncForm();
   fields.disabled = !event.registrationOpen;
-  document.querySelector('#config-notice').textContent = event.registrationOpen ? '' : 'Találkozunk november 21-én, 19:00-kor. A jelentkezés hamarosan megnyílik.';
-}).catch(() => { document.querySelector('#config-notice').textContent = 'Az esemény adatait most nem sikerült betölteni. Frissítsd az oldalt.'; });
-const form = document.querySelector('#rsvp-form');
-const calendarDate = date => new Date(date).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  $('#config-notice').textContent = event.registrationOpen ? '' : T.get('msg.closed.form');
+}
+
 form.addEventListener('submit', async e => {
   e.preventDefault();
   if (form.elements._honey.value) return;
-  const payload = { name: form.elements.name.value, email: form.elements.email.value, attending: form.elements.attending.value, whiskey: false, notes: form.elements.notes.value, consent: form.elements.consent.checked };
-  const status = document.querySelector('#form-status');
+  const status = $('#form-status');
+  const attending = form.elements.attending.value;
+  const plusOneComing = guest.plusOne && attending === 'yes' && form.elements.plusOne.value === 'yes';
+  const plusOneName = $('#rsvp-plus-name').value.trim();
+  if (plusOneComing && plusOneName.length < 2) { status.textContent = T.get('msg.partner'); $('#rsvp-plus-name').focus(); return; }
+  if (!$('#rsvp-consent').checked) { status.textContent = T.get('msg.consent'); $('#rsvp-consent').focus(); return; }
+  const notes = $('#rsvp-notes').value.trim();
   fields.disabled = true;
-  status.textContent = 'Visszajelzés küldése…';
+  status.textContent = T.get('msg.sending');
   try {
-    const id = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
-    const saveToSheet = event.hasSheet ? fetch(event.sheetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...payload, id, _honey: '' }), keepalive: true, signal: AbortSignal.timeout(25000) }).then(r => r.json()).then(r => { if (!r.ok) throw Error(r.error); }) : Promise.reject(Error('no sheet'));
-    const emailPayload = { name: payload.name, email: payload.email, 'Részvétel': payload.attending === 'yes' ? 'Igen' : 'Nem', 'Amit tudnod kell': payload.notes || 'Nincs megjegyzés.', 'Esemény': 'Gents II — Winter is coming — 2026. november 21., 19:00', 'Adatkezelési hozzájárulás': 'Igen', _subject: 'Gents II — új visszajelzés', _template: 'table', _honey: '' };
-    const sendEmail = event.hasEmail ? fetch('https://formsubmit.co/ajax/' + encodeURIComponent(event.formId), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(emailPayload), keepalive: true, signal: AbortSignal.timeout(25000) }).then(async r => { const result = await r.json(); if (!r.ok || ![true, 'true'].includes(result.success)) throw Error('email'); }) : Promise.reject(Error('no email'));
-    // Az első sikeres mentésnél azonnal visszajelzünk; a másik kérés a háttérben fut tovább.
-    try { await Promise.any([saveToSheet, sendEmail]); } catch { throw Error('Nem sikerült elküldeni a visszajelzést. Próbáld újra, vagy keresd közvetlenül a szervezőt.'); }
-    form.hidden = true;
-    const success = document.querySelector('#success');
-    success.hidden = false;
-    document.querySelector('#calendar-actions').hidden = payload.attending === 'no';
-    if (payload.attending === 'no') document.querySelector('#success-text').textContent = 'Köszönjük, hogy jelezted. Reméljük, legközelebb találkozunk!';
-    if (event.start) {
-      const params = new URLSearchParams({ action: 'TEMPLATE', text: event.title, dates: `${calendarDate(event.start)}/${calendarDate(event.end || event.start)}`, location: event.location, details: 'Poker és Blackjack. Dress code: elegáns — öltözz ki! Behajtás: a Bercsényi liget felőli nagykapun.', ctz: 'Europe/Budapest' });
-      document.querySelector('#google-calendar').href = `https://calendar.google.com/calendar/render?${params}`;
-    }
-    success.focus();
-  } catch (error) { status.textContent = error.message || 'Hálózati hiba. Próbáld újra.'; fields.disabled = false; }
+    const data = await api({ action: 'rsvp', token, attending, plusOneComing, plusOneName, notes });
+    if (!data.ok) throw Error(T.get(data.error === 'closed' ? 'msg.closed' : data.error === 'busy' ? 'msg.busy' : 'msg.error'));
+    guest = data.guest; event = data.event;
+    notifyByEmail();
+    status.textContent = '';
+    renderEvent();
+    showSuccess(true);
+  } catch (err) {
+    status.textContent = err.name === 'TimeoutError' || err instanceof TypeError ? T.get('msg.network') : err.message;
+  } finally { fields.disabled = !event.registrationOpen; }
 });
-function escapeICS(value) { return value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
-// Fold by UTF-8 octets to remain compatible with Apple Calendar and RFC 5545.
-function fold(line) { let result = '', count = 0; for (const char of line) { const length = new TextEncoder().encode(char).length; if (count + length > 75) { result += '\r\n '; count = 1; } result += char; count += length; } return result; }
-document.querySelector('#apple-calendar').addEventListener('click', () => {
-  if (!event?.start) return;
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gents Night//Invitation//HU', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:gents-night-${calendarDate(event.start)}@invitation.local`, `DTSTAMP:${calendarDate(new Date())}`, `DTSTART:${calendarDate(event.start)}`, ...(event.end ? [`DTEND:${calendarDate(event.end)}`] : []), `SUMMARY:${escapeICS(event.title)}`, `LOCATION:${escapeICS(event.location)}`, 'DESCRIPTION:Poker és Blackjack. Dress code: elegáns — öltözz ki! Behajtás: a Bercsényi liget felőli nagykapun.', 'END:VEVENT', 'END:VCALENDAR'];
-  const url = URL.createObjectURL(new Blob([lines.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }));
-  const link = document.createElement('a'); link.href = url; link.download = 'gents-night.ics'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-// Téli hangulat: lassan ereszkedő hópihék (csökkentett mozgás beállításnál kikapcsolva).
-if (!reduced) {
-  const snow = document.createElement('div');
-  snow.className = 'snow';
-  snow.setAttribute('aria-hidden', 'true');
-  const count = innerWidth < 700 ? 26 : 50;
-  for (let i = 0; i < count; i++) {
-    const flake = document.createElement('span');
-    const inner = document.createElement('i');
-    flake.className = 'flake';
-    inner.textContent = Math.random() < 0.4 ? '❄' : '•';
-    const size = 7 + Math.random() * 13;
-    flake.style.cssText = `left:${Math.random() * 100}%;font-size:${size.toFixed(1)}px;opacity:${(0.3 + Math.random() * 0.55).toFixed(2)};animation-duration:${(10 + Math.random() * 14).toFixed(1)}s;animation-delay:-${(Math.random() * 24).toFixed(1)}s`;
-    inner.style.cssText = `animation-duration:${(3 + Math.random() * 4).toFixed(1)}s;animation-delay:-${(Math.random() * 6).toFixed(1)}s`;
-    flake.append(inner);
-    snow.append(flake);
-  }
-  document.body.prepend(snow);
+
+// E-mail értesítés a szervezőnek (FormSubmit). Nem kritikus: a válasz már a táblázatban van, ezért nem várunk rá.
+function notifyByEmail() {
+  if (!/^[a-zA-Z0-9-]+$/.test(config.formId || '')) return;
+  const payload = {
+    name: guest.name,
+    'Részvétel': guest.response === 'yes' ? 'Jön' : 'Nem jön',
+    'Partner': guest.plusOneComing ? (guest.plusOneName || 'Igen') : '—',
+    'Megjegyzés': guest.notes || '—',
+    'Esemény': T.get('cal.title'),
+    _subject: `${T.get('cal.title')} · ${guest.name}: ${guest.response === 'yes' ? 'jön' : 'nem jön'}`,
+    _template: 'table', _honey: ''
+  };
+  fetch('https://formsubmit.co/ajax/' + encodeURIComponent(config.formId), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
 }
+
+function showSuccess(focus) {
+  const yes = guest.response === 'yes';
+  const key = yes ? (guest.plusOneComing ? 'done.yes.pair' : 'done.yes.solo') : 'done.no';
+  $('#done-text').innerHTML = T.html(key, { 'név': guest.name, partner: guest.plusOneName || '' });
+  const showCal = yes && !!event.start;
+  $('#calendar-actions').hidden = !showCal;
+  if (showCal) {
+    const p = new URLSearchParams({ action: 'TEMPLATE', text: T.get('cal.title'), dates: `${calDate(event.start)}/${calDate(event.start)}`, location: place(), details: calDetails(), ctz: 'Europe/Budapest' });
+    $('#google-calendar').href = `https://calendar.google.com/calendar/render?${p}`;
+  }
+  $('#edit-rsvp').hidden = !event.registrationOpen;
+  $('#edit-note').hidden = !event.registrationOpen || !T.get('done.editnote').trim();
+  form.hidden = true;
+  $('#success').hidden = false;
+  if (focus) $('#success').focus();
+}
+
+$('#edit-rsvp').addEventListener('click', () => {
+  $('#success').hidden = true;
+  form.hidden = false;
+  syncForm();
+  form.querySelector('input[name=attending]:checked').focus();
+});
+
+/* ---------- naptár ---------- */
+const calDate = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+const place = () => [event.venue, event.city].filter(Boolean).join(', ');
+const calDetails = () => [T.get('cal.details'), event.note || '', location.href].filter(Boolean).join('\n');
+function escapeICS(v) { return v.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
+// UTF-8 bájtok szerint tördelünk (RFC 5545, Apple Naptár).
+function fold(line) { let out = '', n = 0; for (const ch of line) { const len = new TextEncoder().encode(ch).length; if (n + len > 75) { out += '\r\n '; n = 1; } out += ch; n += len; } return out; }
+$('#apple-calendar').addEventListener('click', () => {
+  if (!event?.start) return;
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ladies and Gents//Invitation//HU', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:ladies-and-gents-${calDate(event.start)}@invitation.local`, `DTSTAMP:${calDate(new Date())}`, `DTSTART:${calDate(event.start)}`, `SUMMARY:${escapeICS(T.get('cal.title'))}`, `LOCATION:${escapeICS(place())}`, `DESCRIPTION:${escapeICS(calDetails())}`, 'END:VEVENT', 'END:VCALENDAR'];
+  const url = URL.createObjectURL(new Blob([lines.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'ladies-and-gents.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+boot();

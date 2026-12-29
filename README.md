@@ -1,9 +1,10 @@
-# Gents II — Winter is coming
+# Ladies and Gents
 
-2026. november 21., 19:00 · 9025 Győr, Kossuth utca 12. Behajtás: a Bercsényi liget felőli nagykapun.
+Zártkörű, elegáns est személyes meghívókkal: 2027. január 15., 18:00 · 9025 Győr, Kossuth utca 12. (behajtás a Bercsényi liget felőli nagykapun). Önálló statikus GitHub Pages oldal (main ág / gyökér).
 
-Önálló statikus GitHub Pages oldal. Publikálás: main ág / gyökér.
+- **Meghívó:** minden vendég saját linket kap (`?m=<token>`). Link nélkül az oldal csak a zárt ajtót mutatja.
+- **Admin:** `admin.html` – vendégek meghívása, személyes linkek és kész meghívó üzenetek másolása, az est adatai, ki nyitotta meg, ki jön, a meghívó szövegei, társszervezők, CSV export.
+- **Háttér:** Google Apps Script webapp egy privát Google Táblázat mellett (`event.json` → `sheetUrl`). Az admin kulcs a Script Properties `ADMIN_KEY` értéke.
+- **E-mail értesítés:** FormSubmit (`event.json` → `formId`), minden visszajelzésnél. Nem kritikus: a válasz a táblázatban akkor is megvan.
 
-A jelentkezéseket a FormSubmit e-mailben továbbítja a szervezőnek; ehhez a címzettnek aktiválnia kell a szolgáltatást a kapott levélben. A fogadó e-mail-cím nem szerepel a nyilvános forráskódban. Az event.json formId mezőjébe az aktiválás után kapott nyilvános űrlapazonosító kerül, ezután a registrationOpen mező true-ra állítható. Jelentkezések és titkos kulcsok nincsenek ebben a repóban. A szolgáltató sikeres válasza az átvételt jelzi, nem garantálja a postaládába kézbesítést.
-
-A Google Naptár és Apple ICS bejegyzés kezdése 19:00. Befejezési idő még nincs megadva.
+Vendégadatok és titkos kulcsok nincsenek ebben a repóban.

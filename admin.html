@@ -1,24 +1,124 @@
 <!doctype html>
-<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#080808"><title>Gents Night · Szervező</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./admin.css"><script src="./admin.js" defer></script></head>
-<body><header class="masthead"><a href="./" class="brand">GN<span>SZERVEZŐI FELÜLET</span></a><span class="edition">WINTER IS COMING <i> / </i> VOL. II</span></header>
-<main class="admin">
-<p class="eyebrow">CSAK SZERVEZŐKNEK</p><h1>Az este vendégei.</h1>
-<form id="login"><label>Admin kulcs<input name="key" type="password" required autocomplete="current-password" spellcheck="false"></label><label class="check"><input name="remember" type="checkbox"><span>Emlékezz rám ezen az eszközön</span></label><button class="primary">BELÉPÉS ↗</button></form>
-<p id="status" class="notice" role="status" aria-live="polite"></p>
-<section id="results" hidden>
-  <div class="stats">
-    <div><span>JÖN</span><strong id="s-yes">0</strong></div>
-    <div><span>NEM JÖN</span><strong id="s-no">0</strong></div>
-    <div><span>BEKÜLDÉS ÖSSZESEN</span><strong id="s-all">0</strong></div>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#080808">
+<title>Ladies and Gents · Szervező</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./admin.css">
+<script src="./texts.js" defer></script>
+<script src="./admin.js" defer></script>
+</head>
+<body>
+<header class="masthead"><a href="./" class="brand">GN<span>SZERVEZŐI FELÜLET</span></a><span class="edition">LADIES AND GENTS <i> / </i> VOL. III</span></header>
+
+<main class="admin wrap">
+  <p class="eyebrow">Csak szervezőknek</p>
+  <h1>A vendéglista</h1>
+  <p id="whoami" class="whoami" hidden></p>
+
+  <form id="login" class="panel">
+    <div><label class="lbl" for="login-key">Admin kulcs</label><input id="login-key" name="key" type="password" required autocomplete="current-password" spellcheck="false"></div>
+    <label class="check" for="login-remember"><input id="login-remember" name="remember" type="checkbox"><span>Emlékezz rám ezen az eszközön</span></label>
+    <div><button class="btn" type="submit">Belépés ↗</button></div>
+  </form>
+  <p id="status" class="notice" role="status" aria-live="polite"></p>
+
+  <div id="app" hidden>
+    <div class="stats">
+      <div><span>Meghívott (fő)</span><strong id="s-invited">0</strong><small id="s-invited-sub"></small></div>
+      <div><span>Megnyitotta (meghívó)</span><strong id="s-opened">0</strong></div>
+      <div><span>Jön (fő)</span><strong id="s-heads">0</strong></div>
+      <div><span>Nem jön (fő)</span><strong id="s-no">0</strong></div>
+      <div><span>Nem válaszolt (fő)</span><strong id="s-pending">0</strong></div>
+    </div>
+
+    <div class="two">
+      <section class="panel" aria-labelledby="add-title">
+        <h2 id="add-title">Vendégek meghívása</h2>
+        <form id="add-form">
+          <div><label class="lbl" for="add-names">Nevek, soronként egy</label><textarea id="add-names" rows="5" placeholder="Peti&#10;Kovács Anna&#10;Bence &amp; Zsófi"></textarea><p class="hint">Úgy írd, ahogy a meghívón szólítanád őket. Minden sor külön linket kap. Párnál írd a két nevet <b>&amp;</b> jellel egy sorba (pl. Bence &amp; Zsófi): egy közös linket kapnak, és két főnek számítanak.</p></div>
+          <label class="check" for="add-plus"><input id="add-plus" type="checkbox"><span>Partnert is hozhatnak (+1)</span></label>
+          <div><button class="btn" type="submit">Meghívók létrehozása</button></div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="event-title">
+        <h2 id="event-title">Az est adatai</h2>
+        <form id="event-form">
+          <div class="row2">
+            <div><label class="lbl" for="ev-date">Dátum</label><input id="ev-date" type="date"></div>
+            <div><label class="lbl" for="ev-time">Kezdés</label><input id="ev-time" type="time" step="300"></div>
+          </div>
+          <div><label class="lbl" for="ev-venue">Helyszín</label><input id="ev-venue" type="text" maxlength="120"></div>
+          <div><label class="lbl" for="ev-city">Település</label><input id="ev-city" type="text" maxlength="120"></div>
+          <div><label class="lbl" for="ev-note">Megjegyzés a helyszín alatt</label><input id="ev-note" type="text" maxlength="300"></div>
+          <label class="check" for="ev-open"><input id="ev-open" type="checkbox"><span>A vendégek visszajelezhetnek</span></label>
+          <div><button class="btn" type="submit">Mentés</button></div>
+          <p class="hint">Ha a dátum üres, a meghívón „Hamarosan” látszik. Mentés után a vendégek a következő megnyitáskor már az új adatokat látják.</p>
+        </form>
+      </section>
+    </div>
+
+    <section aria-labelledby="list-title">
+      <h2 id="list-title" class="sr-only">Vendéglista</h2>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Keresés név, partner vagy megjegyzés alapján…" aria-label="Keresés">
+        <select id="filter" aria-label="Szűrés">
+          <option value="all">Mindenki</option>
+          <option value="mine">Saját meghívóim</option>
+          <option value="yes">Jön</option>
+          <option value="no">Nem jön</option>
+          <option value="pending">Nem válaszolt</option>
+          <option value="unopened">Meg sem nyitotta</option>
+          <option value="notes">Van megjegyzése</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button id="refresh" class="btn ghost small" type="button">Frissítés ↻</button>
+        <button id="export" class="btn ghost small" type="button">CSV letöltése ↓</button>
+        <a id="sheet-link" class="btn ghost small" target="_blank" rel="noopener" hidden>Google Táblázat ↗</a>
+        <button id="logout" class="btn ghost small" type="button">Kilépés</button>
+      </div>
+      <p id="count" class="hint"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Vendég</th><th>Állapot</th><th>Partner</th><th>Megjegyzés</th><th>Megnyitva</th><th>Meghívó</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel organizers" id="organizers" aria-labelledby="org-title" hidden>
+      <h2 id="org-title">Szervezők</h2>
+      <p class="hint">Társszervezőnek saját admin kulcsot adhatsz. Ő is meghívhat vendégeket, látja a teljes listát, és szerkesztheti az est adatait és a szövegeket, de vendéget csak a saját meghívói közül módosíthat vagy törölhet. Ezt a részt csak te látod.</p>
+      <ul id="org-list" class="org-list"></ul>
+      <form id="org-form" class="org-form">
+        <div><label class="lbl" for="org-name">Új társszervező neve</label><input id="org-name" type="text" maxlength="60" placeholder="pl. a társszervező neve" autocomplete="off"></div>
+        <div><button class="btn" type="submit">Kulcs létrehozása</button></div>
+      </form>
+      <div id="org-key" class="org-key" hidden>
+        <p><strong id="org-key-name"></strong> admin kulcsa. Most másold ki, és küldd el neki privátban. Később nem tudod újra megnézni, csak újat készíthetsz helyette.</p>
+        <div class="key-row"><code id="org-key-value"></code><button class="btn small" type="button" id="org-key-copy">Másolás</button></div>
+      </div>
+    </section>
+
+    <section class="texts" id="texts" aria-labelledby="texts-title">
+      <h2 id="texts-title">A meghívó szövegei</h2>
+      <p class="hint">Itt a vendégoldal minden szövegét átírhatod. A <code>**csillagok közé**</code> írt rész félkövér lesz, az új sor sortörés. A kapcsos zárójeles részeket (például <code>{név}</code>) az oldal behelyettesíti. Ha egy mezőt üresen hagysz, az a rész nem jelenik meg. Mentés után a vendégek a következő megnyitáskor már az új szöveget látják. Előnézethez vedd fel magad tesztvendégnek, és nyisd meg a saját linkedet.</p>
+      <div id="text-groups"></div>
+      <div class="save-bar">
+        <span id="texts-state" class="hint" role="status" aria-live="polite">Nincs mentetlen változás.</span>
+        <button class="btn" type="button" id="texts-save">Szövegek mentése</button>
+      </div>
+    </section>
   </div>
-  <div class="toolbar">
-    <input id="search" type="search" placeholder="Keresés név, e-mail vagy megjegyzés alapján…" aria-label="Keresés">
-    <select id="filter" aria-label="Szűrés"><option value="all">Mindenki</option><option value="yes">Jön</option><option value="no">Nem jön</option><option value="notes">Van megjegyzése</option></select>
-    <label class="check inline"><input id="history" type="checkbox"><span>Korábbi beküldések is</span></label>
-  </div>
-  <div class="actions"><button id="refresh" class="secondary">FRISSÍTÉS ↻</button><button id="export" class="secondary">CSV LETÖLTÉSE ↓</button><a id="sheet-link" class="secondary" target="_blank" rel="noopener" hidden>GOOGLE TÁBLÁZAT ↗</a><button id="logout" class="secondary">KILÉPÉS</button></div>
-  <p id="count" class="muted"></p>
-  <div class="table-wrap"><table><thead><tr><th>Név</th><th>E-mail</th><th>Részvétel</th><th>Megjegyzés</th><th>Beérkezés</th></tr></thead><tbody id="rows"></tbody></table></div>
-</section>
+  <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
 </main>
-<footer><span>GN / SZERVEZŐ</span><span>Az adatok a privát Google Táblázatodban vannak.</span><span>♠ &nbsp; ♦ &nbsp; ♣ &nbsp; ♥</span></footer></body></html>
+
+<footer><span>GN / SZERVEZŐ</span><span>Az adatok a privát Google Táblázatodban vannak.</span><span>♠ &nbsp; ♦ &nbsp; ♣ &nbsp; ♥</span></footer>
+</body>
+</html>

@@ -1,11 +1,116 @@
 <!doctype html>
-<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080808"><meta name="description" content="Gents II — Winter is coming. Egy elegáns téli este: poker, blackjack, jó társaság."><title>Gents II · Winter is coming</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script></head>
-<body><header class="masthead"><a href="./" class="brand">GN<span>PRIVATE INVITATION</span></a><span class="edition">WINTER IS COMING <i> / </i> VOL. II</span></header>
-<main><section class="hero"><p class="eyebrow">AN EVENING FOR GENTLEMEN</p><h1>Gents II<span class="hero-edition">Winter is coming</span></h1><p class="intro">2026. NOVEMBER 21. <span class="date-dot">◆</span> 19:00<br><span class="hero-caption">Egy elegáns téli este, kiváló társaságban.</span></p>
-<button class="envelope" id="envelope" aria-expanded="false" aria-controls="invitation" aria-label="Gents pecsétes meghívó kinyitása"><span class="letter"><span>YOU ARE INVITED</span><strong>Gents II</strong><i>Winter is coming</i></span><span class="pocket"></span><span class="flap"></span><span class="seal"><span class="seal-word">Gents</span><span class="seal-detail">PRIVATE CLUB</span></span></button>
-<button class="open-link" id="open-link" aria-controls="invitation">TÖRD FEL A PECSÉTET <span>↓</span></button><p class="tiny">JÓ TÁRSASÁGBAN MINDIG JÓK A LAPOK.</p></section>
-<section class="invitation" id="invitation" hidden><div class="invite-heading"><p class="eyebrow">SZERETETTEL MEGHÍVUNK</p><h2>Gents II</h2><p class="script">Winter is coming</p><div class="ornament">◆</div><p>Egy este, ahol a tét a jó hangulat.<br>Foglalj helyet az asztalnál — a többit hozzuk mi.</p></div>
-<div class="details"><div><span>MIKOR</span><strong id="event-date">2026. november 21., szombat</strong><p>19:00-tól</p></div><div><span>HOL</span><strong>Kossuth utca 12.</strong><p>9025 Győr</p><p>Behajtás: a Bercsényi liget felőli nagykapun</p><p><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Gy%C5%91r%2C+Kossuth+utca+12" target="_blank" rel="noopener">TÉRKÉP ↗</a></p></div><div><span>DRESS CODE</span><strong>Öltözz ki!</strong><p>Elegáns esemény lesz.</p></div></div>
-<div class="program"><div class="program-title"><p class="eyebrow">AZ ESTE LAPJAI</p><h3>All in for a good night.</h3></div><article><span class="suit">♠</span><h4>Poker</h4><p>Egy kis blöff.<br>Egy nagy sztori.</p></article><article><span class="suit">♣</span><h4>Blackjack</h4><p>Még egy lap?<br>A döntés a tiéd.</p></article><article><span class="suit">♦</span><h4>Dress code</h4><p>Elegáns este.<br>Öltözz ki az alkalomhoz!</p></article></div>
-<section class="rsvp"><div class="rsvp-copy"><p class="eyebrow">A TE HELYED AZ ASZTALNÁL</p><h3>Számíthatunk<br><em>rád?</em></h3><p>Jelezz vissza, hogy tudjunk készülni.<br>Elegáns esemény lesz — mindenki öltözzön ki!</p><span class="large-star">✳</span></div><form id="rsvp-form"><p id="config-notice" class="notice">A jelentkezési űrlap betöltése…</p><input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true"><fieldset id="form-fields"><legend class="sr-only">Jelentkezés</legend><div class="form-row"><label>Neved<input name="name" autocomplete="name" placeholder="Ahogy szólíthatunk" required minlength="2" maxlength="100"></label><label>E-mail-címed<input name="email" type="email" autocomplete="email" placeholder="nev@email.hu" required maxlength="254"></label></div><label>Ott leszel?<select name="attending"><option value="yes">Igen, számítsatok rám!</option><option value="no">Ezúttal kihagyom</option></select></label><label>Van valami, amit tudnunk kell? <span class="optional">(opcionális)</span><textarea name="notes" rows="3" maxlength="2000" placeholder="Kérés, kérdés vagy bármi, amit megosztanál…"></textarea></label><label class="check consent"><input name="consent" type="checkbox" required><span>Hozzájárulok, hogy a szervező a megadott adataimat az esemény szervezéséhez kezelje. A jelentkezést a FormSubmit továbbítja a szervezőnek e-mailben.</span></label><button class="primary" type="submit">VISSZAJELZÉS KÜLDÉSE <span>↗</span></button></fieldset><p id="form-status" role="status" aria-live="polite"></p></form>
-<div id="success" class="success" hidden tabindex="-1"><span class="suit">✓</span><h3>Visszajelzésed megérkezett.</h3><p id="success-text">Köszönjük a visszajelzést! Az estét mentsd el a naptáradba is — és ne feledd: elegáns esemény, öltözz ki!</p><div id="calendar-actions"><a id="google-calendar" class="primary" target="_blank" rel="noopener">GOOGLE NAPTÁR ↗</a><button class="secondary" id="apple-calendar">APPLE NAPTÁR · .ICS ↓</button><small>A naptárbejegyzést a megnyíló naptárban tudod jóváhagyni.</small></div></div></section></section></main><footer><span>GN / WINTER IS COMING</span><span>Az este a társaságtól lesz különleges.</span><span>♠ &nbsp; ♦ &nbsp; ♣ &nbsp; ♥</span></footer></body></html>
+<html lang="hu" class="t-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Ladies and Gents — zártkörű, elegáns este személyes meghívóval: poker, blackjack, koktélok.">
+<meta property="og:title" content="Ladies and Gents">
+<meta property="og:description" content="Személyes meghívó egy elegáns estére.">
+<title>Ladies and Gents</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./texts.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header class="masthead"><a href="./" class="brand">GN<span data-t="brand.tag"></span></a><span class="edition"><span data-t="brand.edition"></span> <i> / </i> <span data-t="brand.vol"></span></span></header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow" id="hero-eyebrow"></p>
+    <h1><span data-t="hero.title"></span><span class="hero-edition" data-t="hero.edition"></span></h1>
+    <p class="intro"><span id="hero-date"></span><br><span class="hero-caption" data-t="hero.caption"></span></p>
+
+    <div id="door">
+      <p class="door-note" id="door-note" role="status"><strong>Egy pillanat</strong><span>A meghívód betöltése…</span></p>
+    </div>
+
+    <div id="invited" hidden>
+      <p class="lede" id="hero-lede"></p>
+      <button class="envelope" id="envelope" type="button" aria-expanded="false" aria-controls="invitation" aria-label="A pecsétes meghívó kinyitása">
+        <span class="letter"><span data-t="env.admit"></span><strong id="letter-name">Vendég</strong><i data-t="env.sub"></i></span>
+        <span class="pocket"></span><span class="flap"></span>
+        <span class="seal"><span class="seal-word" data-t="seal.word"></span><span class="seal-detail" data-t="seal.detail"></span></span>
+      </button>
+      <button class="open-link" id="open-link" type="button" aria-controls="invitation"><span id="open-label" data-t="env.open"></span> <span class="arrow">↓</span></button>
+      <p class="tiny" data-t="hero.tiny"></p>
+    </div>
+  </section>
+
+  <section class="invitation" id="invitation" hidden>
+    <div class="invite-heading">
+      <p class="eyebrow" data-t="inv.eyebrow"></p>
+      <h2 data-t="inv.title"></h2>
+      <p class="script" id="greeting"></p>
+      <div class="ornament">◆</div>
+      <p class="invite-text" data-t="inv.text"></p>
+      <p class="invite-plus" id="inv-plus" hidden></p>
+    </div>
+
+    <div class="details">
+      <div><span data-t="when.label"></span><strong id="t-when">—</strong><p id="t-time"></p></div>
+      <div><span data-t="where.label"></span><strong id="t-where">—</strong><p id="t-city"></p><p id="t-note"></p><p><a class="map-link" id="map-link" href="#" target="_blank" rel="noopener" hidden><span data-t="where.map"></span></a></p></div>
+      <div><span data-t="dress.label"></span><strong data-t="dress.title"></strong><p data-t="dress.text"></p></div>
+    </div>
+
+    <div class="program">
+      <div class="program-title"><p class="eyebrow" data-t="prog.eyebrow"></p><h3 data-t="prog.heading"></h3></div>
+      <article><span class="suit">♠</span><h4 data-t="prog.1.title"></h4><p data-t="prog.1.text"></p></article>
+      <article><span class="suit">♣</span><h4 data-t="prog.2.title"></h4><p data-t="prog.2.text"></p></article>
+      <article><span class="suit">♥</span><h4 data-t="prog.3.title"></h4><p data-t="prog.3.text"></p></article>
+    </div>
+
+    <section class="rsvp" id="rsvp">
+      <div class="rsvp-copy">
+        <p class="eyebrow" data-t="rsvp.eyebrow"></p>
+        <h3><span data-t="rsvp.heading"></span><br><em data-t="rsvp.heading2"></em></h3>
+        <p data-t="rsvp.text"></p>
+        <span class="large-star">✳</span>
+      </div>
+
+      <form id="rsvp-form" novalidate>
+        <p id="config-notice" class="notice"></p>
+        <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <fieldset id="form-fields">
+          <legend class="sr-only">Visszajelzés</legend>
+          <div class="field">
+            <span class="lbl" id="attend-label" data-t="rsvp.attend"></span>
+            <div class="choices" role="radiogroup" aria-labelledby="attend-label">
+              <label class="choice"><input type="radio" name="attending" value="yes" checked><span data-t="rsvp.yes"></span></label>
+              <label class="choice"><input type="radio" name="attending" value="no"><span data-t="rsvp.no"></span></label>
+            </div>
+          </div>
+          <div class="field" id="plus-row" hidden>
+            <span class="lbl" id="plus-label" data-t="rsvp.plus"></span>
+            <div class="choices" role="radiogroup" aria-labelledby="plus-label">
+              <label class="choice"><input type="radio" name="plusOne" value="yes"><span data-t="rsvp.plus.yes"></span></label>
+              <label class="choice"><input type="radio" name="plusOne" value="no" checked><span data-t="rsvp.plus.no"></span></label>
+            </div>
+            <label id="plus-name-row" hidden><span data-t="rsvp.plus.name"></span><input type="text" id="rsvp-plus-name" maxlength="100" autocomplete="off" data-t="rsvp.plus.ph" data-t-attr="placeholder"></label>
+          </div>
+          <label><span data-t="rsvp.notes"></span> <span class="optional" data-t="rsvp.optional"></span><textarea id="rsvp-notes" rows="3" maxlength="2000" data-t="rsvp.notes.ph" data-t-attr="placeholder"></textarea></label>
+          <label class="check consent"><input type="checkbox" id="rsvp-consent"><span data-t="rsvp.consent"></span></label>
+          <button class="primary" type="submit"><span data-t="rsvp.submit"></span> <span>↗</span></button>
+        </fieldset>
+        <p id="form-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div id="success" class="success" hidden tabindex="-1">
+        <span class="suit">✓</span>
+        <h3 data-t="done.title"></h3>
+        <p id="done-text"></p>
+        <div id="calendar-actions">
+          <a id="google-calendar" class="primary" href="#" target="_blank" rel="noopener"><span data-t="done.gcal"></span></a>
+          <button class="secondary" type="button" id="apple-calendar"><span data-t="done.ics"></span></button>
+        </div>
+        <button class="secondary" type="button" id="edit-rsvp"><span data-t="done.edit"></span></button>
+        <small id="edit-note" data-t="done.editnote"></small>
+      </div>
+    </section>
+  </section>
+</main>
+<footer><span data-t="foot.brand"></span><span data-t="foot.line"></span><span>♠ &nbsp; ♦ &nbsp; ♣ &nbsp; ♥</span></footer>
+</body>
+</html>
