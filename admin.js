@@ -53,6 +53,10 @@ async function load() {
 const inviteUrl = g => new URL('./?m=' + encodeURIComponent(g.token), location.href).href;
 const fmtWhen = () => event.start ? new Intl.DateTimeFormat('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(event.start)) : 'hamarosan';
 const inviteMessage = g => T.get('admin.message', { 'név': g.name, 'időpont': fmtWhen(), link: inviteUrl(g) });
+const openUrl = () => new URL('./', location.href).href;
+$('#open-url').textContent = openUrl();
+$('#open-copy-link').addEventListener('click', () => copy(openUrl(), 'A közös meghívó link a vágólapon.'));
+$('#open-copy-msg').addEventListener('click', () => copy(T.get('admin.message.open', { 'időpont': fmtWhen(), link: openUrl() }), 'A közös meghívó üzenet a vágólapon.'));
 async function copy(text, done) {
   try { await navigator.clipboard.writeText(text); toast(done); }
   catch {
@@ -83,7 +87,7 @@ function render() {
   const q = $('#search').value.trim().toLowerCase(), f = $('#filter').value;
   const shown = guests.filter(g =>
     (f === 'all' || (f === 'mine' && g.createdBy === me.name) || (f === 'yes' && g.response === 'yes') || (f === 'no' && g.response === 'no') || (f === 'pending' && !g.response) || (f === 'unopened' && !g.opens) || (f === 'notes' && g.notes.trim()))
-    && (!q || [g.name, g.plusOneName, g.notes].some(v => (v || '').toLowerCase().includes(q))));
+    && (!q || [g.name, g.email, g.plusOneName, g.notes].some(v => (v || '').toLowerCase().includes(q))));
 
   const rows = $('#rows'); rows.replaceChildren();
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -93,7 +97,7 @@ function render() {
     const tr = document.createElement('tr');
     const cell = (label, cls) => { const td = el('td', cls); td.dataset.label = label; tr.append(td); return td; };
 
-    const c1 = cell('Vendég'); c1.append(el('span', 'name', g.name)); if (size(g) === 2) c1.append(el('span', 'tag plus', 'Pár · 2 fő')); if (g.plusOne) c1.append(el('span', 'tag plus', '+1')); if (g.createdBy) c1.append(el('span', 'sub', `Meghívta: ${g.createdBy}`));
+    const c1 = cell('Vendég'); c1.append(el('span', 'name', g.name)); if (size(g) === 2) c1.append(el('span', 'tag plus', 'Pár · 2 fő')); if (g.plusOne) c1.append(el('span', 'tag plus', '+1')); if (g.email) c1.append(el('span', 'sub', g.email)); if (g.createdBy) c1.append(el('span', 'sub', `Meghívta: ${g.createdBy}`));
     const c2 = cell('Állapot');
     if (g.response === 'yes') c2.append(el('span', 'tag yes', 'Jön'));
     else if (g.response === 'no') c2.append(el('span', 'tag no', 'Nem jön'));
@@ -302,8 +306,8 @@ $('#refresh').addEventListener('click', load);
 $('#logout').addEventListener('click', () => logout('Kiléptél.'));
 $('#export').addEventListener('click', () => {
   const cell = v => { let t = String(v ?? ''); if (/^\s*[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-  const rows = [['Név', 'Válasz', 'Fő', 'Partner', 'Megjegyzés', 'Válasz ideje', 'Megnyitások', 'Utolsó megnyitás', 'Meghívta', 'Meghívó link'],
-    ...guests.map(g => [g.name, g.response === 'yes' ? 'Jön' : g.response === 'no' ? 'Nem jön' : 'Nincs válasz', heads(g), g.plusOneComing ? g.plusOneName : '', g.notes, fmt(g.respondedAt), g.opens, fmt(g.lastOpen), g.createdBy || '', inviteUrl(g)])];
+  const rows = [['Név', 'E-mail', 'Válasz', 'Fő', 'Partner', 'Megjegyzés', 'Válasz ideje', 'Megnyitások', 'Utolsó megnyitás', 'Meghívta', 'Meghívó link'],
+    ...guests.map(g => [g.name, g.email || '', g.response === 'yes' ? 'Jön' : g.response === 'no' ? 'Nem jön' : 'Nincs válasz', heads(g), g.plusOneComing ? g.plusOneName : '', g.notes, fmt(g.respondedAt), g.opens, fmt(g.lastOpen), g.createdBy || '', inviteUrl(g)])];
   const url = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = 'ladies-and-gents-vendeglista.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 });

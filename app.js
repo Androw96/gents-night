@@ -1,13 +1,17 @@
 const $ = s => document.querySelector(s);
 const T = window.TC;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const token = (new URLSearchParams(location.search).get('m') || '').trim();
+const TOKEN_STORE = 'lg-token';
+const store = { get() { try { return localStorage.getItem(TOKEN_STORE) || ''; } catch { return ''; } }, set(t) { try { localStorage.setItem(TOKEN_STORE, t); } catch {} }, clear() { try { localStorage.removeItem(TOKEN_STORE); } catch {} } };
+const urlToken = (new URLSearchParams(location.search).get('m') || '').trim();
+// Közös linkkel érkezőknél a böngésző megjegyzi a saját jelentkezésüket, így később módosíthatják.
+let token = urlToken || store.get();
 const SHEET_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 const TEXT_CACHE = 'lg-texts';
 const fmtDay = new Intl.DateTimeFormat('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
 const fmtDate = new Intl.DateTimeFormat('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric' });
 const fmtTime = new Intl.DateTimeFormat('hu-HU', { timeZone: 'Europe/Budapest', hour: '2-digit', minute: '2-digit' });
-let config = {}, guest = null, event = null;
+let config = {}, guest = null, event = null, openMode = false;
 
 /* ---------- szövegek ---------- */
 // Az utoljára látott szövegeket a böngésző megjegyzi, így a következő megnyitáskor nincs villanás.
@@ -16,12 +20,14 @@ try { cached = JSON.parse(localStorage.getItem(TEXT_CACHE) || 'null'); } catch {
 function useTexts(texts, save) {
   T.set(texts || {});
   T.apply();
+  const h1 = document.querySelector('.hero h1');
+  if (h1) h1.innerHTML = T.esc(h1.textContent).replace(/\s+(and|és|&amp;)\s+/i, ' <em>$1</em> ');
   refreshTitles();
   document.documentElement.classList.remove('t-pending');
   if (save) try { localStorage.setItem(TEXT_CACHE, JSON.stringify(texts || {})); } catch {}
 }
 function refreshTitles() {
-  $('#hero-eyebrow').textContent = T.get(guest ? 'hero.eyebrow.invited' : 'hero.eyebrow.closed');
+  $('#hero-eyebrow').textContent = T.get(guest && !openMode ? 'hero.eyebrow.invited' : 'hero.eyebrow.closed');
   document.title = guest ? T.get('page.title.guest', { 'név': guest.name }) : T.get('page.title');
 }
 if (cached) useTexts(cached, false);
@@ -65,15 +71,21 @@ async function boot() {
   } catch { useTexts(cached, false); door('door.error.title', 'door.error.text'); return; }
   if (!SHEET_RE.test(config.sheetUrl || '')) { useTexts(cached, false); door('door.error.title', 'door.error.text'); return; }
   try {
-    const data = await api(token ? { action: 'invite', token } : { action: 'texts' });
+    let data = await api(token ? { action: 'invite', token } : { action: 'texts' });
+    // Elmentett, de azóta törölt jelentkezés: vissza a közös meghívóhoz.
+    if (token && !urlToken && !data.ok && data.error === 'not_found') { store.clear(); token = ''; data = await api({ action: 'texts' }); }
     if (data.texts) useTexts(data.texts, true); else useTexts(cached, false);
-    if (!token) { door('door.none.title', 'door.none.text'); return; }
-    if (!data.ok) {
-      const unknown = data.error === 'not_found';
-      door(unknown ? 'door.unknown.title' : 'door.error.title', unknown ? 'door.unknown.text' : 'door.error.text');
-      return;
+    if (!token) {
+      if (!data.ok || !data.event) { door('door.error.title', 'door.error.text'); return; }
+      openMode = true; event = data.event;
+    } else {
+      if (!data.ok) {
+        const unknown = data.error === 'not_found';
+        door(unknown ? 'door.unknown.title' : 'door.error.title', unknown ? 'door.unknown.text' : 'door.error.text');
+        return;
+      }
+      guest = data.guest; event = data.event;
     }
-    guest = data.guest; event = data.event;
   } catch { useTexts(cached, false); door('door.error.title', 'door.error.text'); return; }
   refreshTitles();
   render();
@@ -82,15 +94,20 @@ async function boot() {
 function render() {
   $('#door').hidden = true;
   $('#invited').hidden = false;
-  $('#hero-lede').innerHTML = T.html('hero.lede', { 'név': guest.name });
-  $('#letter-name').textContent = guest.name;
-  $('#greeting').innerHTML = T.html('inv.greeting', { 'név': guest.name });
-  const plus = T.get('inv.plus');
-  $('#inv-plus').textContent = plus;
-  $('#inv-plus').hidden = !(guest.plusOne && plus.trim());
+  renderGuest();
   renderEvent();
   renderForm();
-  if (guest.response) showSuccess(false);
+  if (guest && guest.response) showSuccess(false);
+}
+
+function renderGuest() {
+  $('#hero-lede').innerHTML = openMode ? T.html('open.lede') : T.html('hero.lede', { 'név': guest.name });
+  $('#letter-name').textContent = openMode ? T.get('env.guest') : guest.name;
+  $('#greeting').innerHTML = openMode ? T.html('inv.greeting.open') : T.html('inv.greeting', { 'név': guest.name });
+  const plus = T.get(openMode ? 'inv.plus.open' : 'inv.plus');
+  $('#inv-plus').textContent = plus;
+  $('#inv-plus').hidden = !((openMode || guest.plusOne) && plus.trim());
+  $('#open-fields').hidden = !openMode;
 }
 
 function renderEvent() {
@@ -117,12 +134,19 @@ function renderEvent() {
 const form = $('#rsvp-form'), fields = $('#form-fields');
 function syncForm() {
   const yes = form.elements.attending.value === 'yes';
-  $('#plus-row').hidden = !(guest && guest.plusOne && yes);
+  $('#plus-row').hidden = !((openMode || (guest && guest.plusOne)) && yes);
   $('#plus-name-row').hidden = $('#plus-row').hidden || form.elements.plusOne.value !== 'yes';
 }
 form.addEventListener('change', syncForm);
 
 function renderForm() {
+  if (openMode) {
+    form.elements.plusOne.value = 'no';
+    syncForm();
+    fields.disabled = !event.registrationOpen;
+    $('#config-notice').textContent = event.registrationOpen ? '' : T.get('msg.closed.form');
+    return;
+  }
   if (guest.response) form.elements.attending.value = guest.response;
   form.elements.plusOne.value = guest.plusOneComing ? 'yes' : (guest.response ? 'no' : (guest.plusOne ? 'yes' : 'no'));
   $('#rsvp-plus-name').value = guest.plusOneName || '';
@@ -138,18 +162,28 @@ form.addEventListener('submit', async e => {
   if (form.elements._honey.value) return;
   const status = $('#form-status');
   const attending = form.elements.attending.value;
-  const plusOneComing = guest.plusOne && attending === 'yes' && form.elements.plusOne.value === 'yes';
+  const plusOneComing = (openMode || guest.plusOne) && attending === 'yes' && form.elements.plusOne.value === 'yes';
   const plusOneName = $('#rsvp-plus-name').value.trim();
+  const name = $('#rsvp-name').value.trim(), email = $('#rsvp-email').value.trim();
+  if (openMode && name.length < 2) { status.textContent = T.get('msg.name'); $('#rsvp-name').focus(); return; }
+  if (openMode && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = T.get('msg.email'); $('#rsvp-email').focus(); return; }
   if (plusOneComing && plusOneName.length < 2) { status.textContent = T.get('msg.partner'); $('#rsvp-plus-name').focus(); return; }
   if (!$('#rsvp-consent').checked) { status.textContent = T.get('msg.consent'); $('#rsvp-consent').focus(); return; }
   const notes = $('#rsvp-notes').value.trim();
   fields.disabled = true;
   status.textContent = T.get('msg.sending');
   try {
-    const data = await api({ action: 'rsvp', token, attending, plusOneComing, plusOneName, notes });
+    const data = openMode
+      ? await api({ action: 'register', name, email, attending, plusOneComing, plusOneName, notes, _honey: form.elements._honey.value })
+      : await api({ action: 'rsvp', token, attending, plusOneComing, plusOneName, notes });
     if (!data.ok) throw Error(T.get(data.error === 'closed' ? 'msg.closed' : data.error === 'busy' ? 'msg.busy' : 'msg.error'));
     guest = data.guest; event = data.event;
-    notifyByEmail();
+    if (openMode) {
+      token = data.token; store.set(token); openMode = false;
+      try { history.replaceState(null, '', '?m=' + encodeURIComponent(token)); } catch {}
+      refreshTitles(); renderGuest();
+    }
+    notifyByEmail(email);
     status.textContent = '';
     renderEvent();
     showSuccess(true);
@@ -159,10 +193,11 @@ form.addEventListener('submit', async e => {
 });
 
 // E-mail értesítés a szervezőnek (FormSubmit). Nem kritikus: a válasz már a táblázatban van, ezért nem várunk rá.
-function notifyByEmail() {
+function notifyByEmail(email) {
   if (!/^[a-zA-Z0-9-]+$/.test(config.formId || '')) return;
   const payload = {
     name: guest.name,
+    'E-mail': email || '—',
     'Részvétel': guest.response === 'yes' ? 'Jön' : 'Nem jön',
     'Partner': guest.plusOneComing ? (guest.plusOneName || 'Igen') : '—',
     'Megjegyzés': guest.notes || '—',

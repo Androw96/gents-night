@@ -13,8 +13,9 @@
       ['hero.eyebrow.invited', 'Kis felirat a cím fölött (meghívóval)', 'PERSONAL INVITATION', 'dyn'],
       ['hero.title', 'Főcím', 'Ladies and Gents'],
       ['hero.caption', 'Sor a dátum alatt', 'Egy elegáns este, kiváló társaságban.'],
-      ['hero.lede', 'Megszólítás a boríték fölött', 'Kedves {név}, a helyed az asztalnál már vár.', 'dyn', '{név}'],
-      ['hero.tiny', 'Kis felirat a boríték alatt', 'JÓ TÁRSASÁGBAN MINDIG JÓK A LAPOK.']
+      ['hero.lede', 'Megszólítás a doboz fölött (személyes linkkel)', 'Kedves {név}, a helyed az asztalnál már vár.', 'dyn', '{név}'],
+      ['open.lede', 'Megszólítás a doboz fölött (közös linkkel)', 'Szeretettel várunk egy elegáns estére.', 'dyn'],
+      ['hero.tiny', 'Kis felirat a doboz alatt', 'JÓ TÁRSASÁGBAN MINDIG JÓK A LAPOK.']
     ]),
     ...G('Zárt ajtó (link nélkül vagy hibás linkkel)', [
       ['door.none.title', 'Link nélkül: cím', 'Csak meghívóval', 'dyn'],
@@ -24,20 +25,23 @@
       ['door.error.title', 'Betöltési hiba: cím', 'Hiba', 'dyn'],
       ['door.error.text', 'Betöltési hiba: szöveg', 'A meghívót most nem sikerült betölteni. Próbáld újra pár perc múlva.', 'dyn']
     ]),
-    ...G('Boríték', [
-      ['env.admit', 'Felirat a levél tetején', 'YOU ARE INVITED'],
-      ['env.sub', 'Felirat a név alatt', 'Ladies and Gents'],
-      ['seal.word', 'Pecsét felirata', 'L&G'],
-      ['seal.detail', 'Pecsét kis felirata', 'PRIVATE CLUB'],
-      ['env.open', 'Nyitó gomb', 'TÖRD FEL A PECSÉTET'],
+    ...G('Meghívó doboz', [
+      ['env.admit', 'Felirat a kártya tetején', 'YOU ARE INVITED'],
+      ['env.sub', 'Felirat a név alatt (kártyán)', 'Ladies and Gents'],
+      ['env.guest', 'Név helyett a kártyán (közös linkkel)', 'Kedves Vendégünk', 'dyn'],
+      ['seal.word', 'Doboz közepén lévő jelvény felirata', 'L&G'],
+      ['seal.detail', 'Jelvény kis felirata', 'PRIVATE CLUB'],
+      ['env.open', 'Nyitó gomb', 'NYISD KI A DOBOZT'],
       ['env.opened', 'Nyitó gomb kinyitás után', 'A MEGHÍVÓD', 'dyn']
     ]),
     ...G('Meghívó szöveg', [
       ['inv.eyebrow', 'Kis felirat', 'SZERETETTEL MEGHÍVUNK'],
       ['inv.title', 'Nagy cím', 'Ladies and Gents'],
-      ['inv.greeting', 'Megszólítás (dőlt)', 'Kedves {név}!', 'dyn', '{név}'],
+      ['inv.greeting', 'Megszólítás (dőlt, személyes linkkel)', 'Kedves {név}!', 'dyn', '{név}'],
+      ['inv.greeting.open', 'Megszólítás (dőlt, közös linkkel)', 'Kedves Vendégünk!', 'dyn'],
       ['inv.text', 'Bevezető szöveg', 'Egy este, ahol a tét a jó hangulat.\nFoglalj helyet az asztalnál — a többit hozzuk mi.'],
-      ['inv.plus', 'Ha hozhat partnert', 'A meghívód két főre szól: a partnered is szeretettel várjuk.', 'dyn']
+      ['inv.plus', 'Ha hozhat partnert (személyes linkkel)', 'A meghívód két főre szól: a partnered is szeretettel várjuk.', 'dyn'],
+      ['inv.plus.open', 'Partner (közös linkkel)', 'Partnered is szeretettel várjuk: a visszajelzésnél add meg a nevét.', 'dyn']
     ]),
     ...G('Időpont, helyszín, dress code', [
       ['when.label', 'Mező: időpont', 'MIKOR'],
@@ -64,6 +68,10 @@
       ['rsvp.heading', 'Cím első sora', 'Számíthatunk'],
       ['rsvp.heading2', 'Cím második sora (dőlt, arany)', 'rád?'],
       ['rsvp.text', 'Szöveg a cím alatt', 'Jelezz vissza, hogy tudjunk készülni.\nElegáns esemény lesz — öltözz ki!'],
+      ['rsvp.name', 'Név mező (közös linkkel)', 'Neved'],
+      ['rsvp.name.ph', 'Név mező példaszövege', 'Ahogy szólíthatunk', 'attr'],
+      ['rsvp.email', 'E-mail mező (közös linkkel)', 'E-mail-címed'],
+      ['rsvp.email.ph', 'E-mail mező példaszövege', 'nev@email.hu', 'attr'],
       ['rsvp.attend', 'Kérdés', 'Ott leszel?'],
       ['rsvp.yes', 'Igen gomb', 'Igen, számítsatok rám!'],
       ['rsvp.no', 'Nem gomb', 'Ezúttal kihagyom'],
@@ -80,6 +88,8 @@
     ]),
     ...G('Visszajelzés üzenetek', [
       ['msg.closed.form', 'Ha a visszajelzés zárva van', 'A visszajelzés most szünetel. Hamarosan újra megnyílik.', 'dyn'],
+      ['msg.name', 'Hiányzik a név', 'Írd be a neved.', 'dyn'],
+      ['msg.email', 'Hibás e-mail-cím', 'Adj meg egy érvényes e-mail-címet.', 'dyn'],
       ['msg.partner', 'Hiányzik a partner neve', 'Írd be a partnered nevét is.', 'dyn'],
       ['msg.consent', 'Nincs bepipálva a hozzájárulás', 'A küldéshez pipáld be a hozzájárulást.', 'dyn'],
       ['msg.sending', 'Küldés közben', 'Visszajelzés küldése…', 'dyn'],
@@ -99,13 +109,14 @@
       ['done.editnote', 'Megjegyzés a gombok alatt', 'A válaszodat az est előtt bármikor módosíthatod ezen a linken.']
     ]),
     ...G('Lábléc és naptár', [
-      ['foot.brand', 'Lábléc bal oldal', 'GN / LADIES AND GENTS'],
+      ['foot.brand', 'Lábléc bal oldal', 'L&G · LADIES AND GENTS'],
       ['foot.line', 'Lábléc közép', 'Az este a társaságtól lesz különleges.'],
       ['cal.title', 'Naptárbejegyzés címe', 'Ladies and Gents', 'dyn'],
       ['cal.details', 'Naptárbejegyzés leírása', 'Poker, Blackjack, koktélok.\nDress code: elegáns — öltözz ki!', 'dyn']
     ]),
-    ...G('Meghívó üzenet (az admin „Üzenet” gombja)', [
-      ['admin.message', 'A másolt üzenet', 'Szia {név}! Szeretettel meghívunk a Ladies and Gents estére: {időpont}, Győr, Kossuth utca 12. Poker, blackjack, koktélok — elegáns este, öltözz ki! Itt a személyes meghívód, kérlek, jelezz vissza rajta: {link}', 'dyn', '{név}, {időpont}, {link}']
+    ...G('Meghívó üzenetek (az admin másolás gombjai)', [
+      ['admin.message.open', 'A közös link üzenete', 'Sziasztok! Szeretettel meghívunk titeket a Ladies and Gents estére: {időpont}, Győr, Kossuth utca 12. Poker, blackjack, koktélok — elegáns este, öltözzetek ki! Partnereteket is hozhatjátok. Itt a meghívó, kérlek, jelezzetek vissza rajta: {link}', 'dyn', '{időpont}, {link}'],
+      ['admin.message', 'A másolt üzenet (személyes link)', 'Szia {név}! Szeretettel meghívunk a Ladies and Gents estére: {időpont}, Győr, Kossuth utca 12. Poker, blackjack, koktélok — elegáns este, öltözz ki! Itt a személyes meghívód, kérlek, jelezz vissza rajta: {link}', 'dyn', '{név}, {időpont}, {link}']
     ])
   ];
   const DEFAULTS = Object.fromEntries(TEXTS.map(t => [t.k, t.d]));
