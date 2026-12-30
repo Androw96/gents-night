@@ -8,11 +8,9 @@
 <meta name="theme-color" content="#23272a">
 <title>Ladies and Gents · Szervező</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/abril-fatface@6.0.0/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-serif-display@6.0.2/wdth.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/im-fell-english@6.0.0/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/im-fell-english@6.0.0/400-italic.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@6.0.2/500.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@6.0.2/600.css">
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./admin.css">
 <script src="./texts.js" defer></script>
@@ -48,18 +46,19 @@
 
     <div class="two">
       <section class="panel" aria-labelledby="add-title">
-        <h2 id="add-title">Vendégek meghívása</h2>
+        <h2 id="add-title">A meghívó linkje</h2>
+        <div class="open-link">
+          
+          <p class="hint">Ezt a linket bárkinek elküldheted: névvel és e-mail-címmel jelentkezhetnek, partnert is hozhatnak. A jelentkezők „Meghívta: Nyílt link” jelöléssel jelennek meg a listában.</p>
+          <div class="key-row"><code id="open-url"></code></div>
+          <div class="row-actions"><button class="btn ghost small" type="button" id="open-copy-link">Link</button><button class="btn ghost small" type="button" id="open-copy-msg">Üzenet</button></div>
+        </div>
+        <h2 class="sub-h">Személyes link (ha mégis kell)</h2>
         <form id="add-form">
           <div><label class="lbl" for="add-names">Nevek, soronként egy</label><textarea id="add-names" rows="5" placeholder="Peti&#10;Kovács Anna&#10;Bence &amp; Zsófi"></textarea><p class="hint">Úgy írd, ahogy a meghívón szólítanád őket. Minden sor külön linket kap. Párnál írd a két nevet <b>&amp;</b> jellel egy sorba (pl. Bence &amp; Zsófi): egy közös linket kapnak, és két főnek számítanak.</p></div>
           <label class="check" for="add-plus"><input id="add-plus" type="checkbox"><span>Partnert is hozhatnak (+1)</span></label>
           <div><button class="btn" type="submit">Meghívók létrehozása</button></div>
         </form>
-        <div class="open-link">
-          <h2>Közös link mindenkinek</h2>
-          <p class="hint">Ezt a linket bárkinek elküldheted: névvel és e-mail-címmel jelentkezhetnek, partnert is hozhatnak. A jelentkezők „Meghívta: Nyílt link” jelöléssel jelennek meg a listában.</p>
-          <div class="key-row"><code id="open-url"></code></div>
-          <div class="row-actions"><button class="btn ghost small" type="button" id="open-copy-link">Link</button><button class="btn ghost small" type="button" id="open-copy-msg">Üzenet</button></div>
-        </div>
       </section>
 
       <section class="panel" aria-labelledby="event-title">

@@ -49,15 +49,11 @@ async function api(body) {
   return res.json();
 }
 
-/* ---------- boríték ---------- */
+/* ---------- meghívó ---------- */
+// A link maga a meghívó: nincs külön kinyitás, a gomb csak a visszajelzéshez görget.
 function openInvite() {
-  const envelope = $('#envelope'), invitation = $('#invitation');
-  if (envelope.classList.contains('open')) { invitation.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' }); return; }
-  envelope.classList.add('open');
-  envelope.setAttribute('aria-expanded', 'true');
-  $('#open-label').textContent = T.get('env.opened');
-  invitation.hidden = false;
-  setTimeout(() => invitation.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' }), reduced ? 0 : 1000);
+  $('#invitation').hidden = false;
+  $('#rsvp').scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' });
 }
 $('#envelope').addEventListener('click', openInvite);
 $('#open-link').addEventListener('click', openInvite);
@@ -94,6 +90,7 @@ async function boot() {
 function render() {
   $('#door').hidden = true;
   $('#invited').hidden = false;
+  $('#invitation').hidden = false;
   renderGuest();
   renderEvent();
   renderForm();

@@ -31,7 +31,7 @@
       ['env.guest', 'Név helyett a kártyán (közös linkkel)', 'Kedves Vendégünk', 'dyn'],
       ['seal.word', 'Doboz közepén lévő jelvény felirata', 'L&G'],
       ['seal.detail', 'Jelvény kis felirata', 'PRIVATE CLUB'],
-      ['env.open', 'Nyitó gomb', 'NYISD KI A DOBOZT'],
+      ['env.open', 'Gomb a meghívó tetején (a visszajelzéshez görget)', 'JELEZZ VISSZA'],
       ['env.opened', 'Nyitó gomb kinyitás után', 'A MEGHÍVÓD', 'dyn']
     ]),
     ...G('Meghívó szöveg', [
